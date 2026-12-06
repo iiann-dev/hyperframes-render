@@ -1,0 +1,11 @@
+# Render output and local state
+out/
+renders/
+.hyperframes/
+
+# Node
+node_modules/
+npm-debug.log*
+
+# OS
+.DS_Store

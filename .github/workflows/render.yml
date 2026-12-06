@@ -1,0 +1,125 @@
+name: Render
+
+on:
+  workflow_dispatch:
+    inputs:
+      project:
+        description: "Project folder under projects/"
+        required: true
+        default: "demo"
+        type: string
+      mode:
+        description: "draft = fast review render, final = delivery quality and strict lint"
+        required: true
+        default: "draft"
+        type: choice
+        options:
+          - draft
+          - final
+      format:
+        description: "Output format"
+        required: true
+        default: "mp4"
+        type: choice
+        options:
+          - mp4
+          - webm
+          - gif
+          - png-sequence
+      fps:
+        description: "Frame rate (integer or ffmpeg rational such as 30000/1001)"
+        required: true
+        default: "30"
+        type: string
+      start:
+        description: "Optional start second, empty for the beginning"
+        required: false
+        default: ""
+        type: string
+      end:
+        description: "Optional end second, empty for the end"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: render-${{ inputs.project }}
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      HF_VERSION: "0.10.15"
+      PROJECT_DIR: projects/${{ inputs.project }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Node 22
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Cache render browser
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/hyperframes
+          key: hf-browser-${{ env.HF_VERSION }}-${{ runner.os }}
+
+      - name: Ensure render browser
+        run: npx --yes hyperframes@${{ env.HF_VERSION }} browser ensure
+
+      - name: Check composition
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          set -o pipefail
+          npx --yes hyperframes@${{ env.HF_VERSION }} check --json | tee check.json
+
+      - name: Render
+        working-directory: ${{ env.PROJECT_DIR }}
+        env:
+          MODE: ${{ inputs.mode }}
+          FORMAT: ${{ inputs.format }}
+          FPS: ${{ inputs.fps }}
+          START: ${{ inputs.start }}
+          END: ${{ inputs.end }}
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          if [ "$MODE" = "final" ]; then QUALITY=delivery; else QUALITY=draft; fi
+          if [ "$FORMAT" = "png-sequence" ]; then OUT=out/frames; else OUT="out/video.$FORMAT"; fi
+          ARGS=(-q "$QUALITY" --format "$FORMAT" -f "$FPS" -o "$OUT")
+          if [ "$MODE" = "final" ]; then ARGS+=(--strict); fi
+          if [ -n "$START" ]; then ARGS+=(--start "$START"); fi
+          if [ -n "$END" ]; then ARGS+=(--end "$END"); fi
+          echo "hyperframes render ${ARGS[*]}"
+          npx --yes hyperframes@${{ env.HF_VERSION }} render "${ARGS[@]}"
+
+      - name: Probe output
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          set -euo pipefail
+          if [ -d out/frames ]; then
+            echo "png-sequence frames: $(find out/frames -name '*.png' | wc -l)"
+            find out/frames -name '*.png' | sort | head -3
+            exit 0
+          fi
+          ffprobe -v error \
+            -show_entries format=duration,size:stream=codec_name,width,height,r_frame_rate,nb_frames \
+            -of default=noprint_wrappers=1 out/video.*
+          ls -lh out/
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.project }}-${{ inputs.mode }}-${{ inputs.format }}
+          path: |
+            projects/${{ inputs.project }}/out/**
+            projects/${{ inputs.project }}/check.json
+          retention-days: 3
+          if-no-files-found: error
