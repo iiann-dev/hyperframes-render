@@ -103,7 +103,7 @@ jobs:
           if [ "$MODE" = "final" ]; then QUALITY=delivery; else QUALITY=draft; fi
           if [ "$FORMAT" = "png-sequence" ]; then OUT=out/frames; else OUT="out/video.$FORMAT"; fi
           ARGS=(-q "$QUALITY" --format "$FORMAT" -f "$FPS" -o "$OUT")
-          if [ "$MODE" = "final" ]; then ARGS+=(--strict); fi
+          if [ "$MODE" = "final" ]; then ARGS+=(--strict-all); fi
           if [ -n "$START" ]; then ARGS+=(--start "$START"); fi
           if [ -n "$END" ]; then ARGS+=(--end "$END"); fi
           echo "hyperframes render ${ARGS[*]}"

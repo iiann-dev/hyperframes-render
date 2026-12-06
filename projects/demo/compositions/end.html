@@ -1,0 +1,61 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+    }
+    #end-rule {
+      width: 128px;
+      height: 3px;
+      background: var(--accent);
+      transform-origin: left center;
+    }
+    #end-mark {
+      margin-top: 32px;
+      font-size: 78px;
+      font-weight: 900;
+      letter-spacing: -0.035em;
+      line-height: 1;
+    }
+    #end-line {
+      margin-top: 20px;
+      font-size: 28px;
+      font-weight: 400;
+      color: var(--muted);
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+  </style>
+
+  <div id="root" data-composition-id="end" data-width="1920" data-height="1080">
+    <div>
+      <div id="end-rule"></div>
+      <h2 id="end-mark">HYPERFRAMES</h2>
+      <p id="end-line">Rendered on GitHub Actions</p>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+
+      tl.fromTo("#end-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.7, ease: "power3.inOut" }, 0.15);
+      tl.fromTo(
+        "#end-mark",
+        { autoAlpha: 0, y: 16 },
+        { autoAlpha: 1, y: 0, duration: 0.6, ease: "power3.out" },
+        0.45
+      );
+      tl.fromTo(
+        "#end-line",
+        { autoAlpha: 0, y: 12 },
+        { autoAlpha: 1, y: 0, duration: 0.6, ease: "power2.out" },
+        1.1
+      );
+
+      window.__timelines["end"] = tl;
+    })();
+  </script>
+</template>

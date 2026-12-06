@@ -31,84 +31,6 @@
         width: 100%;
         height: 100%;
       }
-      .clip {
-        position: absolute;
-        inset: 0;
-      }
-      .stack {
-        position: absolute;
-        inset: 0;
-        display: grid;
-        place-items: center;
-      }
-
-      /* Scene 1 */
-      .mask {
-        overflow: hidden;
-        padding-bottom: 10px;
-      }
-      #intro-title {
-        font-size: 152px;
-        font-weight: 900;
-        letter-spacing: -0.045em;
-        line-height: 1;
-      }
-      #intro-sub {
-        margin-top: 26px;
-        font-size: 34px;
-        font-weight: 400;
-        color: var(--muted);
-        letter-spacing: 0.02em;
-        text-align: center;
-      }
-
-      /* Scene 2 */
-      .features {
-        display: flex;
-        flex-direction: column;
-        gap: 34px;
-        align-items: flex-start;
-      }
-      .feat {
-        display: flex;
-        align-items: baseline;
-        gap: 30px;
-      }
-      .idx {
-        font-size: 28px;
-        font-weight: 700;
-        color: var(--accent);
-        font-variant-numeric: tabular-nums;
-        letter-spacing: 0.08em;
-      }
-      .txt {
-        font-size: 66px;
-        font-weight: 700;
-        letter-spacing: -0.025em;
-      }
-
-      /* Scene 3 */
-      #end-rule {
-        width: 128px;
-        height: 3px;
-        background: var(--accent);
-        transform-origin: left center;
-      }
-      #end-mark {
-        margin-top: 32px;
-        font-size: 78px;
-        font-weight: 900;
-        letter-spacing: -0.035em;
-        line-height: 1;
-      }
-      #end-line {
-        margin-top: 20px;
-        font-size: 24px;
-        font-weight: 400;
-        color: var(--muted);
-        letter-spacing: 0.16em;
-        text-transform: uppercase;
-      }
     </style>
   </head>
   <body>
@@ -121,88 +43,45 @@
       data-height="1080"
       data-fps="30"
     >
-      <div id="scene-intro" class="clip" data-start="0" data-duration="3.5" data-track-index="0">
-        <div class="stack">
-          <div>
-            <div class="mask"><h1 id="intro-title">HYPERFRAMES</h1></div>
-            <p id="intro-sub">HTML in. MP4 out.</p>
-          </div>
-        </div>
-      </div>
+      <div
+        id="intro"
+        data-composition-id="intro"
+        data-composition-src="compositions/intro.html"
+        data-start="0"
+        data-duration="3.5"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
 
-      <div id="scene-features" class="clip" data-start="3.5" data-duration="4.5" data-track-index="0">
-        <div class="stack">
-          <div class="features">
-            <div class="feat" id="feat-1">
-              <span class="idx">01</span><span class="txt">No build step</span>
-            </div>
-            <div class="feat" id="feat-2">
-              <span class="idx">02</span><span class="txt">Frames are sought, not recorded</span>
-            </div>
-            <div class="feat" id="feat-3">
-              <span class="idx">03</span><span class="txt">The same output every time</span>
-            </div>
-          </div>
-        </div>
-      </div>
+      <div
+        id="features"
+        data-composition-id="features"
+        data-composition-src="compositions/features.html"
+        data-start="3.5"
+        data-duration="4.5"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
 
-      <div id="scene-end" class="clip" data-start="8" data-duration="4" data-track-index="0">
-        <div class="stack">
-          <div>
-            <div id="end-rule"></div>
-            <h2 id="end-mark">HYPERFRAMES</h2>
-            <p id="end-line">Rendered on GitHub Actions</p>
-          </div>
-        </div>
-      </div>
+      <div
+        id="end"
+        data-composition-id="end"
+        data-composition-src="compositions/end.html"
+        data-start="8"
+        data-duration="4"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
     </div>
 
     <script>
-      const tl = gsap.timeline({ paused: true });
-
-      // Scene 1 - 0 to 3.5s
-      tl.fromTo(
-        "#intro-title",
-        { yPercent: 115 },
-        { yPercent: 0, duration: 0.9, ease: "power4.out" },
-        0.15
-      );
-      tl.fromTo(
-        "#intro-sub",
-        { autoAlpha: 0, y: 18 },
-        { autoAlpha: 1, y: 0, duration: 0.5, ease: "power2.out" },
-        1.05
-      );
-      tl.to(["#intro-title", "#intro-sub"], { autoAlpha: 0, duration: 0.5, ease: "power2.in" }, 2.85);
-
-      // Scene 2 - 3.5 to 8s
-      ["#feat-1", "#feat-2", "#feat-3"].forEach((sel, i) => {
-        tl.fromTo(
-          sel,
-          { autoAlpha: 0, x: -28 },
-          { autoAlpha: 1, x: 0, duration: 0.55, ease: "power3.out" },
-          3.7 + i
-        );
-      });
-      tl.to(".feat", { autoAlpha: 0, duration: 0.5, ease: "power2.in" }, 7.35);
-
-      // Scene 3 - 8 to 12s
-      tl.fromTo("#end-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.7, ease: "power3.inOut" }, 8.15);
-      tl.fromTo(
-        "#end-mark",
-        { autoAlpha: 0, y: 16 },
-        { autoAlpha: 1, y: 0, duration: 0.6, ease: "power3.out" },
-        8.45
-      );
-      tl.fromTo(
-        "#end-line",
-        { autoAlpha: 0, y: 12 },
-        { autoAlpha: 1, y: 0, duration: 0.6, ease: "power2.out" },
-        9.1
-      );
-
-      window.__timelines["main"] = tl;
-      tl.seek(0);
+      window.__timelines["main"] = gsap.timeline({ paused: true });
     </script>
   </body>
 </html>

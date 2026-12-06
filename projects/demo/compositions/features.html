@@ -1,0 +1,65 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+    }
+    .feat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 34px;
+      align-items: flex-start;
+    }
+    .feat-row {
+      display: flex;
+      align-items: baseline;
+      gap: 30px;
+    }
+    .feat-idx {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.08em;
+    }
+    .feat-txt {
+      font-size: 66px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+  </style>
+
+  <div id="root" data-composition-id="features" data-width="1920" data-height="1080">
+    <div class="feat-list">
+      <div class="feat-row" id="feat-1">
+        <span class="feat-idx">01</span><span class="feat-txt">No build step</span>
+      </div>
+      <div class="feat-row" id="feat-2">
+        <span class="feat-idx">02</span><span class="feat-txt">Frames are sought, not recorded</span>
+      </div>
+      <div class="feat-row" id="feat-3">
+        <span class="feat-idx">03</span><span class="feat-txt">The same output every time</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+
+      ["#feat-1", "#feat-2", "#feat-3"].forEach((sel, i) => {
+        tl.fromTo(
+          sel,
+          { autoAlpha: 0, x: -28 },
+          { autoAlpha: 1, x: 0, duration: 0.55, ease: "power3.out" },
+          0.2 + i
+        );
+      });
+      tl.to(".feat-row", { autoAlpha: 0, duration: 0.5, ease: "power2.in" }, 3.85);
+
+      window.__timelines["features"] = tl;
+    })();
+  </script>
+</template>

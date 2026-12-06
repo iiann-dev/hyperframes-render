@@ -26,7 +26,7 @@ projects/<name>/               one HyperFrames project per folder
 Actions -> Render -> Run workflow:
 
 - `project`: folder under `projects/`, for example `demo`
-- `mode`: `draft` (quality `draft`, fast, for review) or `final` (quality `delivery` plus `--strict` lint)
+- `mode`: `draft` (quality `draft`, fast, for review) or `final` (quality `delivery` plus `--strict-all`, which fails on lint warnings too)
 - `format`: `mp4`, `webm`, `gif` or `png-sequence`
 - `fps`: `30` by default, accepts rationals such as `30000/1001`
 - `start` / `end`: optional slice in seconds, audio included

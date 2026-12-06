@@ -1,0 +1,57 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+    }
+    .intro-mask {
+      overflow: hidden;
+      padding-bottom: 10px;
+    }
+    #intro-title {
+      font-size: 152px;
+      font-weight: 900;
+      letter-spacing: -0.045em;
+      line-height: 1;
+    }
+    #intro-sub {
+      margin-top: 26px;
+      font-size: 34px;
+      font-weight: 400;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+      text-align: center;
+    }
+  </style>
+
+  <div id="root" data-composition-id="intro" data-width="1920" data-height="1080">
+    <div>
+      <div class="intro-mask"><h1 id="intro-title">HYPERFRAMES</h1></div>
+      <p id="intro-sub">HTML in. MP4 out.</p>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+
+      tl.fromTo(
+        "#intro-title",
+        { yPercent: 115 },
+        { yPercent: 0, duration: 0.9, ease: "power4.out" },
+        0.15
+      );
+      tl.fromTo(
+        "#intro-sub",
+        { autoAlpha: 0, y: 18 },
+        { autoAlpha: 1, y: 0, duration: 0.5, ease: "power2.out" },
+        1.05
+      );
+      tl.to(["#intro-title", "#intro-sub"], { autoAlpha: 0, duration: 0.5, ease: "power2.in" }, 2.85);
+
+      window.__timelines["intro"] = tl;
+    })();
+  </script>
+</template>
